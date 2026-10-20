@@ -591,7 +591,7 @@ void process_notes(void) {
 
             scale = note->adsrVolScale;
             frequency *= note->vibratoFreqScale * note->portamentoFreqScale;
-            cap = 3.99992f;
+            cap = 7.9985f;
             if (gAiFrequency != 32006) {
                 frequency *= US_FLOAT(32000.0) / (f32) gAiFrequency;
             }

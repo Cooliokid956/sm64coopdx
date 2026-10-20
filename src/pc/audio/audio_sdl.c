@@ -49,6 +49,7 @@ static int audio_sdl_get_desired_buffered(void) {
 }
 
 static void audio_sdl_set_frequency(int freq) {
+    printf("The frequency is being set to %i", freq);
     sSpec.freq = freq;
     SDL_SetAudioStreamFormat(sStream, &sSpec, &sSpec);
 }

@@ -897,13 +897,20 @@ u64 *synthesis_process_notes(s16 *aiBuf, s32 bufLen, u64 *cmd) {
                     note->frequency = US_FLOAT(1.99996);
                 }
                 resamplingRate = note->frequency;
-            } else {
+            } else if (note->frequency < US_FLOAT(4.0)) {
                 // If frequency is > 2.0, the processing must be split into two parts
                 nParts = 2;
                 if (note->frequency >= US_FLOAT(3.99993)) {
                     note->frequency = US_FLOAT(3.99993);
                 }
                 resamplingRate = note->frequency * US_FLOAT(.5);
+            } else {
+                // If frequency is > 4.0, the processing must be split into three parts
+                nParts = 3;
+                if (note->frequency >= US_FLOAT(7.9985)) {
+                    note->frequency = US_FLOAT(7.9985);
+                }
+                resamplingRate = note->frequency * US_FLOAT(.25);
             }
 
             resamplingRateFixedPoint = (u16)(s32)(resamplingRate * 32768.0f);
@@ -1151,7 +1158,7 @@ u64 *synthesis_process_notes(s16 *aiBuf, s32 bufLen, u64 *cmd) {
                             noteSamplesDmemAddrBeforeResampling = DMEM_ADDR_UNCOMPRESSED_NOTE + sp130;
                             break;
 
-                        case 2:
+                        default:
                             switch (curPart) {
                                 case 0:
                                     aSetBuffer(cmd++, 0, DMEM_ADDR_UNCOMPRESSED_NOTE + sp130, DMEM_ADDR_RESAMPLED, samplesLenAdjusted + 4);
@@ -1171,7 +1178,7 @@ u64 *synthesis_process_notes(s16 *aiBuf, s32 bufLen, u64 *cmd) {
                                     }
                                     break;
 
-                                case 1:
+                                default:
                                     aSetBuffer(cmd++, 0, DMEM_ADDR_UNCOMPRESSED_NOTE + sp130,
                                                DMEM_ADDR_RESAMPLED2,
                                                samplesLenAdjusted + 8);
