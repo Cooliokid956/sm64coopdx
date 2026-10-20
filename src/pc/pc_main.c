@@ -362,7 +362,7 @@ void produce_interpolation_frames_and_delay(void) {
 
 // It's just better to have this off the stack, Because the size isn't small.
 // It also may help static analysis and bug catching.
-static s16 sAudioBuffer[SAMPLES_HIGH * 2 * 2] = { 0 };
+static s16 sAudioBuffer[SAMPLES_HIGH * 2 * 2*2] = { 0 };
 
 inline static void buffer_audio(void) {
     bool shouldMute = (configMuteFocusLoss && !gfx_wm_has_focus()) || (gMasterVolume == 0);
@@ -374,8 +374,11 @@ inline static void buffer_audio(void) {
         set_sequence_player_volume(SEQ_PLAYER_ENV,   (f32)configEnvVolume / 127.0f * (f32)gLuaVolumeEnv / 127.0f);
     }
 
+    extern s32 gMinAiBufferLength;
+
     int samplesLeft = gAudioApi->buffered();
-    u32 numAudioSamples = samplesLeft < gAudioApi->get_desired_buffered() ? SAMPLES_HIGH : SAMPLES_LOW;
+    u32 numAudioSamples = gMinAiBufferLength;
+    if (samplesLeft < gAudioApi->get_desired_buffered()) { numAudioSamples += SAMPLES_HIGH - SAMPLES_LOW; }
     for (s32 i = 0; i < 2; i++) {
         create_next_audio_buffer(sAudioBuffer + i * (numAudioSamples * 2), numAudioSamples);
     }

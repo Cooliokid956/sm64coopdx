@@ -5,6 +5,7 @@
 
 static SDL_AudioDeviceID sDevice = 0;
 static SDL_AudioStream *sStream = NULL;
+static SDL_AudioSpec sSpec = { SDL_AUDIO_S16, 2, 32000 };
 
 static bool audio_sdl_init(void) {
     if (!SDL_InitSubSystem(SDL_INIT_AUDIO)) {
@@ -12,16 +13,14 @@ static bool audio_sdl_init(void) {
         return false;
     }
 
-    const SDL_AudioSpec spec = { SDL_AUDIO_S16, 2, 32000 };
-
-    sDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec);
+    sDevice = SDL_OpenAudioDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &sSpec);
     if (sDevice == 0) {
         fprintf(stderr, "SDL_OpenAudioDevice error: %s\n", SDL_GetError());
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
         return false;
     }
 
-    sStream = SDL_CreateAudioStream(&spec, &spec);
+    sStream = SDL_CreateAudioStream(&sSpec, &sSpec);
     if (sStream == NULL) {
         fprintf(stderr, "SDL_CreateAudioStream error: %s\n", SDL_GetError());
         SDL_CloseAudioDevice(sDevice);
@@ -49,6 +48,11 @@ static int audio_sdl_get_desired_buffered(void) {
     return 1100;
 }
 
+static void audio_sdl_set_frequency(int freq) {
+    sSpec.freq = freq;
+    SDL_SetAudioStreamFormat(sStream, &sSpec, &sSpec);
+}
+
 static void audio_sdl_play(const uint8_t *buf, size_t len) {
     SDL_PutAudioStreamData(sStream, buf, len);
 }
@@ -74,6 +78,7 @@ struct AudioAPI audio_sdl = {
     audio_sdl_init,
     audio_sdl_buffered,
     audio_sdl_get_desired_buffered,
+    audio_sdl_set_frequency,
     audio_sdl_play,
     audio_sdl_shutdown
 };

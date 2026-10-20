@@ -4,6 +4,7 @@
 #include "macros.h"
 #include "platform.h"
 #include "fs/fs.h"
+#include "pc_main.h"
 
 u8* gOverrideEeprom = NULL;
 
@@ -117,6 +118,8 @@ s32 osAiSetFrequency(u32 freq) {
         a2 = 16;
     }
 
+    extern struct AudioAPI *gAudioApi;
+    if (gAudioApi) { gAudioApi->set_frequency(freq); }
     return D_8033491C / (s32) a1;
 }
 
