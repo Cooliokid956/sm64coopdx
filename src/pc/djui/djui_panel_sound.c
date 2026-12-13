@@ -9,7 +9,7 @@
 
 #define OPTION_ORIGINAL_UNSET ((u32)-1)
 
-static struct DjuiText* sRestartText = NULL;
+static struct DjuiText* sApplyText = NULL;
 static u32 sSampleRateOriginal = OPTION_ORIGINAL_UNSET;
 
 static void djui_panel_sound_value_change(UNUSED struct DjuiBase* caller) {
@@ -21,9 +21,9 @@ static void djui_panel_sound_output_change(UNUSED struct DjuiBase* caller) {
 }
 static void djui_panel_sound_rate_change(UNUSED struct DjuiBase* caller) {
     if (sSampleRateOriginal != configSampleRate) {
-        djui_text_set_text(sRestartText, DLANG(SOUND, NEXT_AUDIO_RESET));
+        djui_text_set_text(sApplyText, DLANG(SOUND, NEXT_AUDIO_RESET));
     } else {
-        djui_text_set_text(sRestartText, "");
+        djui_text_set_text(sApplyText, "");
     }
 }
 
@@ -48,11 +48,11 @@ void djui_panel_sound_create(struct DjuiBase* caller) {
 
         djui_button_create(body, DLANG(MENU, BACK), DJUI_BUTTON_STYLE_BACK, djui_panel_menu_back);
 
-        sRestartText = djui_text_create(body, "");
-        djui_text_set_alignment(sRestartText, DJUI_HALIGN_CENTER, DJUI_VALIGN_TOP);
-        djui_base_set_color(&sRestartText->base, 255, 100, 100, 255);
-        djui_base_set_size_type(&sRestartText->base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
-        djui_base_set_size(&sRestartText->base, 1.0f, 64);
+        sApplyText = djui_text_create(body, "");
+        djui_text_set_alignment(sApplyText, DJUI_HALIGN_CENTER, DJUI_VALIGN_TOP);
+        djui_base_set_color(&sApplyText->base, 255, 100, 100, 255);
+        djui_base_set_size_type(&sApplyText->base, DJUI_SVT_RELATIVE, DJUI_SVT_ABSOLUTE);
+        djui_base_set_size(&sApplyText->base, 1.0f, 64);
     }
 
     djui_panel_add(caller, panel, NULL);
