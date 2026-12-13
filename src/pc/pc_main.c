@@ -147,6 +147,7 @@ void send_display_list(struct SPTask *spTask) {
 #else
 #define SAMPLES_HIGH 544
 #define SAMPLES_LOW 528
+#define SAMPLES_VAR (SAMPLES_HIGH - SAMPLES_LOW)
 #endif
 
 extern void patch_mtx_before(void);
@@ -362,7 +363,9 @@ void produce_interpolation_frames_and_delay(void) {
 
 // It's just better to have this off the stack, Because the size isn't small.
 // It also may help static analysis and bug catching.
-static s16 sAudioBuffer[SAMPLES_HIGH * 2 * 2*2] = { 0 };
+static s16 *sAudioBuffer = NULL;
+static u32 sAudioBufferLen = 0;
+static u32 sCurMinBufLen = 0;
 
 inline static void buffer_audio(void) {
     bool shouldMute = (configMuteFocusLoss && !gfx_wm_has_focus()) || (gMasterVolume == 0);
@@ -378,15 +381,21 @@ inline static void buffer_audio(void) {
 
     int samplesLeft = gAudioApi->buffered();
     u32 numAudioSamples = gMinAiBufferLength;
-    if (samplesLeft < gAudioApi->get_desired_buffered()) { numAudioSamples += SAMPLES_HIGH - SAMPLES_LOW; }
+    
+    if (numAudioSamples != sCurMinBufLen) {
+        free(sAudioBuffer);
+        sAudioBufferLen = sizeof(s16) * (numAudioSamples + SAMPLES_VAR) * 4;
+        sAudioBuffer = malloc(sAudioBufferLen);
+        sCurMinBufLen = numAudioSamples;
+    }
+
+    if (samplesLeft < gAudioApi->get_desired_buffered()) { numAudioSamples += SAMPLES_VAR; }
     for (s32 i = 0; i < 2; i++) {
         create_next_audio_buffer(sAudioBuffer + i * (numAudioSamples * 2), numAudioSamples);
     }
 
     if (!shouldMute) {
-        for (u16 i=0; i < ARRAY_COUNT(sAudioBuffer); i++) {
-            sAudioBuffer[i] *= gMasterVolume;
-        }
+        gAudioApi->set_volume(gMasterVolume);
         gAudioApi->play((u8 *)sAudioBuffer, 2 * numAudioSamples * 4);
     }
 }

@@ -54,8 +54,6 @@ extern u32 gAudioRandom;
 
 extern u8 gAudioSPTaskYieldBuffer[]; // ucode yield data ptr; only used in JP
 
-extern u8 D_80332108;
-
 struct SPTask *create_next_audio_frame_task(void);
 #ifdef VERSION_SH
 struct SPTask *func_sh_802f5a80(void);

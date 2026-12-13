@@ -16,6 +16,9 @@ static int audio_null_get_desired_buffered(void) {
 static void audio_null_set_frequency(UNUSED int freq) {
 }
 
+static void audio_null_set_volume(UNUSED float volume) {
+}
+
 static void audio_null_play(UNUSED const uint8_t *buf, UNUSED size_t len) {
 }
 
@@ -27,6 +30,7 @@ struct AudioAPI audio_null = {
     audio_null_buffered,
     audio_null_get_desired_buffered,
     audio_null_set_frequency,
+    audio_null_set_volume,
     audio_null_play,
     audio_null_shutdown
 };

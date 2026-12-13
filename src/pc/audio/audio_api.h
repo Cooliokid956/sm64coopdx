@@ -10,6 +10,7 @@ struct AudioAPI {
     int (*buffered)(void);
     int (*get_desired_buffered)(void);
     void (*set_frequency)(int);
+    void (*set_volume)(float);
     void (*play)(const uint8_t *buf, size_t len);
     void (*shutdown)(void);
 };
